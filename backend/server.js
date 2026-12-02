@@ -1,17 +1,21 @@
+
 const express = require('express');
 const dotenv = require('dotenv');
 const connectDB = require('./database');
 const studentRoutes = require('./routes/studentRoutes');
+const resultRoutes = require('./routes/resultRoutes');
 
 dotenv.config();
 
 const app = express();
 
-// Middleware
 app.use(express.json());
 
 // Student Routes
 app.use('/api/students', studentRoutes);
+
+// Result Routes
+app.use('/api/results', resultRoutes);
 
 // Authentication Routes
 app.use('/api/auth', require('./register'));

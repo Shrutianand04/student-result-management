@@ -10,7 +10,7 @@ const {
 }=require('../controllers/studentController');
 
 //add student route
-
+ 
 router.post('/', addStudent);
 router.get('/', getAllStudents);
 router.get('/:rollNumber', getStudentByRollNumber);
