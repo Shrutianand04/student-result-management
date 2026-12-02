@@ -1,6 +1,6 @@
 const express = require('express');
 const dotenv = require('dotenv');
-const connectDB = require('./config/db');
+const connectDB = require('./database');
 const studentRoutes = require('./routes/studentRoutes');
 
 dotenv.config();
@@ -10,9 +10,25 @@ const app = express();
 // Middleware
 app.use(express.json());
 
+// Student Routes
 app.use('/api/students', studentRoutes);
 
-// Test route
+// Authentication Routes
+app.use('/api/auth', require('./register'));
+app.use('/api/auth', require('./login'));
+
+// Authentication Middleware
+const authMiddleware = require('./middleware/authMiddleware');
+
+// Protected Route
+app.get('/api/profile', authMiddleware, (req, res) => {
+    res.json({
+        message: 'Welcome! You are authenticated.',
+        user: req.user
+    });
+});
+
+// Test Route
 app.get('/', (req, res) => {
     res.send('Student Result Management System API is running');
 });
@@ -27,4 +43,5 @@ const startServer = async () => {
         console.log(`Server is running on port ${PORT}`);
     });
 };
+
 startServer();
