@@ -6,27 +6,48 @@ const Student = require('../models/student');
 const addResult = async (req, res) => {
     try {
         const { rollNumber, subjectMarks } = req.body;
+
+        // Validate input
+        if (!rollNumber || !Array.isArray(subjectMarks)) {
+            return res.status(400).json({
+                message: 'Roll number and subject marks are required'
+            });
+        }
+
+        if (
+            subjectMarks.length !== 5 ||
+            !subjectMarks.every(mark =>
+                typeof mark === 'number' &&
+                Number.isFinite(mark) &&
+                mark >= 0 &&
+                mark <= 100
+            )
+        ) {
+            return res.status(400).json({
+                message: 'Exactly 5 subject marks between 0 and 100 are required'
+            });
+        }
+
         // Check if student exists
-const student = await Student.findOne({ rollNumber });
+        const student = await Student.findOne({ rollNumber });
 
-if (!student) {
-    return res.status(404).json({
-        message: 'Student not found. Please add student first.'
-    });
-}
-// Check if result already exists
-const existingResult = await Result.findOne({ rollNumber });
+        if (!student) {
+            return res.status(404).json({
+                message: 'Student not found. Please add student first.'
+            });
+        }
 
-if (existingResult) {
-    return res.status(400).json({
-        message: 'Result already exists for this student'
-    });
-}
+        // Check if result already exists
+        const existingResult = await Result.findOne({ rollNumber });
+
+        if (existingResult) {
+            return res.status(400).json({
+                message: 'Result already exists for this student'
+            });
+        }
 
         // Calculate Total Marks
-        const totalMarks = subjectMarks.reduce((sum, mark) => {
-            return sum + mark;
-        }, 0);
+        const totalMarks = subjectMarks.reduce((sum, mark) => sum + mark, 0);
 
         // Calculate Percentage
         const percentage = Number(((totalMarks / 500) * 100).toFixed(2));
@@ -36,20 +57,15 @@ if (existingResult) {
 
         if (percentage >= 90) {
             grade = 'A+';
-        }
-        else if (percentage >= 80) {
+        } else if (percentage >= 80) {
             grade = 'A';
-        }
-        else if (percentage >= 70) {
+        } else if (percentage >= 70) {
             grade = 'B';
-        }
-        else if (percentage >= 60) {
+        } else if (percentage >= 60) {
             grade = 'C';
-        }
-        else if (percentage >= 50) {
+        } else if (percentage >= 50) {
             grade = 'D';
-        }
-        else {
+        } else {
             grade = 'F';
         }
 
@@ -67,25 +83,19 @@ if (existingResult) {
             status
         });
 
-       
         await result.save();
 
-   
         res.status(201).json({
             message: 'Result added successfully',
             result
         });
 
-    }
-    catch (err) {
+    } catch (err) {
         res.status(500).json({
             message: err.message
         });
     }
 };
-
-
-
 
 // Get All Results
 const getAllResults = async (req, res) => {
@@ -96,8 +106,7 @@ const getAllResults = async (req, res) => {
             message: 'All results fetched successfully',
             results
         });
-    }
-    catch (err) {
+    } catch (err) {
         res.status(500).json({
             message: err.message
         });
@@ -121,8 +130,7 @@ const getResultByRollNumber = async (req, res) => {
             message: 'Result fetched successfully',
             result
         });
-    }
-    catch (err) {
+    } catch (err) {
         res.status(500).json({
             message: err.message
         });
@@ -134,13 +142,30 @@ const updateResult = async (req, res) => {
     try {
         const { rollNumber } = req.params;
         const { subjectMarks } = req.body;
-        console.log("Received Marks:", subjectMarks);
-console.log("Roll Number:", rollNumber);
+
+        // Validate subject marks
+        if (!Array.isArray(subjectMarks)) {
+            return res.status(400).json({
+                message: 'Subject marks are required'
+            });
+        }
+
+        if (
+            subjectMarks.length !== 5 ||
+            !subjectMarks.every(mark =>
+                typeof mark === 'number' &&
+                Number.isFinite(mark) &&
+                mark >= 0 &&
+                mark <= 100
+            )
+        ) {
+            return res.status(400).json({
+                message: 'Exactly 5 subject marks between 0 and 100 are required'
+            });
+        }
 
         // Calculate Total Marks
-        const totalMarks = subjectMarks.reduce((sum, mark) => {
-            return sum + mark;
-        }, 0);
+        const totalMarks = subjectMarks.reduce((sum, mark) => sum + mark, 0);
 
         // Calculate Percentage
         const percentage = Number(((totalMarks / 500) * 100).toFixed(2));
@@ -150,20 +175,15 @@ console.log("Roll Number:", rollNumber);
 
         if (percentage >= 90) {
             grade = 'A+';
-        }
-        else if (percentage >= 80) {
+        } else if (percentage >= 80) {
             grade = 'A';
-        }
-        else if (percentage >= 70) {
+        } else if (percentage >= 70) {
             grade = 'B';
-        }
-        else if (percentage >= 60) {
+        } else if (percentage >= 60) {
             grade = 'C';
-        }
-        else if (percentage >= 50) {
+        } else if (percentage >= 50) {
             grade = 'D';
-        }
-        else {
+        } else {
             grade = 'F';
         }
 
@@ -181,7 +201,7 @@ console.log("Roll Number:", rollNumber);
                 grade,
                 status
             },
-            { new: true, runValidators: true }
+            { returnDocument: 'after', runValidators: true }
         );
 
         if (!result) {
@@ -195,8 +215,7 @@ console.log("Roll Number:", rollNumber);
             result
         });
 
-    }
-    catch (err) {
+    } catch (err) {
         res.status(500).json({
             message: err.message
         });
@@ -220,8 +239,7 @@ const deleteResult = async (req, res) => {
             message: 'Result deleted successfully',
             result
         });
-    }
-    catch (err) {
+    } catch (err) {
         res.status(500).json({
             message: err.message
         });
@@ -236,5 +254,3 @@ module.exports = {
     updateResult,
     deleteResult
 };
-
-    
