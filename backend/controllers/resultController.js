@@ -1,10 +1,27 @@
 
 const Result = require('../models/result');
+const Student = require('../models/student');
 
 // Add Result
 const addResult = async (req, res) => {
     try {
         const { rollNumber, subjectMarks } = req.body;
+        // Check if student exists
+const student = await Student.findOne({ rollNumber });
+
+if (!student) {
+    return res.status(404).json({
+        message: 'Student not found. Please add student first.'
+    });
+}
+// Check if result already exists
+const existingResult = await Result.findOne({ rollNumber });
+
+if (existingResult) {
+    return res.status(400).json({
+        message: 'Result already exists for this student'
+    });
+}
 
         // Calculate Total Marks
         const totalMarks = subjectMarks.reduce((sum, mark) => {
@@ -12,7 +29,7 @@ const addResult = async (req, res) => {
         }, 0);
 
         // Calculate Percentage
-        const percentage = (totalMarks / 500) * 100;
+        const percentage = Number(((totalMarks / 500) * 100).toFixed(2));
 
         // Calculate Grade
         let grade;
@@ -66,6 +83,8 @@ const addResult = async (req, res) => {
         });
     }
 };
+
+
 
 
 // Get All Results
@@ -124,7 +143,7 @@ console.log("Roll Number:", rollNumber);
         }, 0);
 
         // Calculate Percentage
-        const percentage = (totalMarks / 500) * 100;
+        const percentage = Number(((totalMarks / 500) * 100).toFixed(2));
 
         // Calculate Grade
         let grade;

@@ -1,16 +1,22 @@
+
 const jwt = require('jsonwebtoken');
 
 // Authentication Middleware
 const authMiddleware = (req, res, next) => {
     try {
         // Get token from request header
-        const token = req.header('Authorization');
+        const authHeader = req.header('Authorization');
 
-        if (!token) {
+        if (!authHeader) {
             return res.status(401).json({
                 message: 'Access Denied. No Token Provided'
             });
         }
+
+        // Extract token from Bearer format
+        const token = authHeader.startsWith('Bearer ')
+            ? authHeader.split(' ')[1]
+            : authHeader;
 
         // Verify JWT token
         const verified = jwt.verify(token, process.env.JWT_SECRET);
@@ -18,7 +24,6 @@ const authMiddleware = (req, res, next) => {
         // Store user information in request
         req.user = verified;
 
-        // Move to next middleware or route
         next();
 
     } catch (error) {
